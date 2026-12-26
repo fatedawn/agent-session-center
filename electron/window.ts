@@ -112,7 +112,15 @@ export function createWindow(prefs: MainPrefs): BrowserWindow {
 
   // 外链交给系统浏览器，避免在 Electron 内打开
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url)
+    try {
+      const target = new URL(url)
+      if ((target.protocol === 'https:' || target.protocol === 'http:') &&
+          target.hostname && !target.username && !target.password) {
+        void shell.openExternal(target.href)
+      }
+    } catch {
+      // Ignore malformed links.
+    }
     return { action: 'deny' }
   })
 
